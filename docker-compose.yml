@@ -1,0 +1,44 @@
+services:
+  web1:
+    build:
+      context: ./service1
+    container_name: web1
+    networks:
+      - lb-network
+    restart: unless-stopped
+
+  web2:
+    build:
+      context: ./service2
+    container_name: web2
+    networks:
+      - lb-network
+    restart: unless-stopped
+
+  web3:
+    build:
+      context: ./service3
+    container_name: web3
+    networks:
+      - lb-network
+    restart: unless-stopped
+
+  nginx-lb:
+    image: nginx:alpine
+    container_name: nginx-lb
+    ports:
+      - "8080:8080"
+      - "9000:9000"
+    volumes:
+      - ./nginx/nginx-combined.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - web1
+      - web2
+      - web3
+    networks:
+      - lb-network
+    restart: unless-stopped
+
+networks:
+  lb-network:
+    driver: bridge
